@@ -1,0 +1,79 @@
+[project]
+name = "voice-agent-poc"
+version = "0.1.0"
+description = "Booking-aware voice support agent (English + Hindi) with RAG over policy documents."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "pipecat-ai-small-webrtc-prebuilt~=2.5",
+    "pipecat-ai[azure,cli,deepgram,evals,google,groq,kokoro,runner,sarvam,silero,webrtc,websocket]~=1.17.0",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6",
+    "qdrant-client[fastembed]~=1.20",
+    "structlog>=24.4",
+    "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voice_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: needs network access or a downloaded model; excluded from the default run",
+]
+addopts = "-m 'not integration'"
+filterwarnings = [
+    # Expected: tests use Qdrant's in-memory mode, which ignores payload indexes.
+    "ignore:Payload indexes have no effect in the local Qdrant:UserWarning",
+    # Raised inside Pipecat when it loads its bundled models.
+    "ignore:path is deprecated:DeprecationWarning:pipecat",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S", "PTH", "T20"]
+ignore = [
+    "RUF001", # Hindi (Devanagari) text in strings is intentional.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["voice_agent"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fastembed.*", "num2words.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Pipecat's event-handler decorators are untyped.
+module = ["voice_agent.agent.bot"]
+disallow_untyped_decorators = false

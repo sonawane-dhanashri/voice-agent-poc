@@ -1,0 +1,14 @@
+# Local infrastructure. Start with `make infra-up`.
+services:
+  qdrant:
+    # Pinned to match the qdrant-client version in pyproject.toml.
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    ports:
+      # Bound to localhost only: the database has no authentication configured.
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+volumes:
+  qdrant_storage:

@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# Runtime data (rebuilt by `make ingest` / written by the agent)
+var/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

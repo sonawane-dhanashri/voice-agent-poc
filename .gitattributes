@@ -1,0 +1,4 @@
+# Keep generated and binary files out of diffs and language statistics.
+uv.lock linguist-generated=true
+*.wav binary
+data/policies/** linguist-documentation=true
