@@ -1,0 +1,73 @@
+# Gold set for policy retrieval. Each case names the section that contains the
+# answer, or sets `expect: no_answer` when the policies do not cover the topic.
+#
+# language: en (English), hi (Hindi in Devanagari), hinglish (Hindi in Roman
+# script, mixed with English).
+#
+# A question that retrieval gets wrong in testing belongs here.
+
+# Minimum scores for the run to pass, set a little below the measured values.
+# A regression gate, not a target.
+thresholds:
+  hit_at_1: 0.80
+  hit_at_k: 0.88
+  refusal_accuracy: 0.60
+
+cases:
+  # --- Skyline Travels, English ---------------------------------------------
+  - {tenant: skyline-travels, language: en, question: "Can I cancel my refundable booking for free?", source: cancellation-and-refunds.md, section: Refundable rates}
+  - {tenant: skyline-travels, language: en, question: "What happens if I cancel a non-refundable booking?", source: cancellation-and-refunds.md, section: Non-refundable rates}
+  - {tenant: skyline-travels, language: en, question: "When will I get my refund on my credit card?", source: cancellation-and-refunds.md, section: Refund timelines}
+  - {tenant: skyline-travels, language: en, question: "My father is in hospital, can cancellation charges be waived?", source: cancellation-and-refunds.md, section: Exceptional circumstances}
+  - {tenant: skyline-travels, language: en, question: "How much does it cost to change my travel dates?", source: booking-amendments.md, section: Changing dates}
+  - {tenant: skyline-travels, language: en, question: "There is a spelling mistake in the guest name", source: booking-amendments.md, section: Changing the guest name}
+  - {tenant: skyline-travels, language: en, question: "Can I upgrade my room?", source: booking-amendments.md, section: Changing the room type or number of guests}
+  - {tenant: skyline-travels, language: en, question: "What time is check-in?", source: check-in-and-check-out.md, section: Standard times}
+  - {tenant: skyline-travels, language: en, question: "My flight lands at 7 in the morning, can I get the room early?", source: check-in-and-check-out.md, section: Early check-in}
+  - {tenant: skyline-travels, language: en, question: "Can I check out late in the evening?", source: check-in-and-check-out.md, section: Late check-out}
+  - {tenant: skyline-travels, language: en, question: "Is a PAN card accepted as ID at the hotel?", source: check-in-and-check-out.md, section: Identification at check-in}
+  - {tenant: skyline-travels, language: en, question: "My booking says on request, what does that mean?", source: check-in-and-check-out.md, section: Bookings awaiting hotel confirmation}
+  - {tenant: skyline-travels, language: en, question: "What if I don't show up at the hotel?", source: no-show.md, section: Charges}
+  - {tenant: skyline-travels, language: en, question: "I will reach the hotel after midnight, will my room be held?", source: no-show.md, section: Arriving late}
+  - {tenant: skyline-travels, language: en, question: "Which payment methods do you accept?", source: payments-and-vouchers.md, section: Payment methods}
+  - {tenant: skyline-travels, language: en, question: "I haven't got my booking voucher on email", source: payments-and-vouchers.md, section: Voucher not received}
+  - {tenant: skyline-travels, language: en, question: "How do I get a GST invoice?", source: payments-and-vouchers.md, section: Invoices}
+  - {tenant: skyline-travels, language: en, question: "Is an extra bed free for my 4 year old child?", source: special-requests.md, section: Extra beds and children}
+  - {tenant: skyline-travels, language: en, question: "I need a wheelchair accessible room", source: special-requests.md, section: Accessibility}
+  - {tenant: skyline-travels, language: en, question: "Are pets allowed in the hotel?", source: special-requests.md, section: Pets}
+
+  # --- Skyline Travels, Hindi -----------------------------------------------
+  - {tenant: skyline-travels, language: hi, question: "मेरा रिफंड कब तक आएगा?", source: cancellation-and-refunds.md, section: Refund timelines}
+  - {tenant: skyline-travels, language: hi, question: "नॉन-रिफंडेबल बुकिंग कैंसल करने पर क्या होगा?", source: cancellation-and-refunds.md, section: Non-refundable rates}
+  - {tenant: skyline-travels, language: hi, question: "क्या मैं होटल में जल्दी चेक-इन कर सकता हूँ?", source: check-in-and-check-out.md, section: Early check-in}
+  - {tenant: skyline-travels, language: hi, question: "होटल में कौन सा पहचान पत्र दिखाना होगा?", source: check-in-and-check-out.md, section: Identification at check-in}
+  - {tenant: skyline-travels, language: hi, question: "बुकिंग की तारीख बदलने का कितना चार्ज लगेगा?", source: booking-amendments.md, section: Changing dates}
+  - {tenant: skyline-travels, language: hi, question: "मुझे वाउचर नहीं मिला है", source: payments-and-vouchers.md, section: Voucher not received}
+  - {tenant: skyline-travels, language: hi, question: "क्या होटल में पालतू जानवर ले जा सकते हैं?", source: special-requests.md, section: Pets}
+
+  # --- Skyline Travels, Hinglish --------------------------------------------
+  - {tenant: skyline-travels, language: hinglish, question: "mera refund kitne din me aayega", source: cancellation-and-refunds.md, section: Refund timelines}
+  - {tenant: skyline-travels, language: hinglish, question: "booking ki date change karne ka kitna charge hai", source: booking-amendments.md, section: Changing dates}
+  - {tenant: skyline-travels, language: hinglish, question: "hotel me early check-in mil sakta hai kya", source: check-in-and-check-out.md, section: Early check-in}
+  - {tenant: skyline-travels, language: hinglish, question: "mujhe voucher nahi mila abhi tak", source: payments-and-vouchers.md, section: Voucher not received}
+  - {tenant: skyline-travels, language: hinglish, question: "agar main hotel nahi pahunch paya to kya paisa wapas milega", source: no-show.md, section: Charges}
+
+  # --- BlueWave Holidays ----------------------------------------------------
+  - {tenant: bluewave-holidays, language: en, question: "When will I get my refund?", source: cancellation-and-refunds.md, section: Refund timelines}
+  - {tenant: bluewave-holidays, language: en, question: "My visa got rejected, will I get my money back?", source: cancellation-and-refunds.md, section: Cancellations caused by visa refusal}
+  - {tenant: bluewave-holidays, language: en, question: "I need a hotel letter for my visa application", source: visa-and-travel-documents.md, section: Hotel confirmation for visa applications}
+  - {tenant: bluewave-holidays, language: en, question: "How long must my passport be valid?", source: visa-and-travel-documents.md, section: Passport validity}
+  - {tenant: bluewave-holidays, language: en, question: "Will the hotel block money on my card at check-in?", source: check-in-and-check-out.md, section: Security deposit}
+  - {tenant: bluewave-holidays, language: en, question: "My flight is delayed and I will arrive tomorrow", source: no-show.md, section: Flight delays and missed connections}
+  - {tenant: bluewave-holidays, language: en, question: "Can I pay a deposit now and the rest later?", source: payments-and-vouchers.md, section: Payment methods}
+  - {tenant: bluewave-holidays, language: hi, question: "वीज़ा रिजेक्ट हो गया तो क्या पैसे वापस मिलेंगे?", source: cancellation-and-refunds.md, section: Cancellations caused by visa refusal}
+
+  # --- Not covered by the policies: the right outcome is no answer -----------
+  - {tenant: skyline-travels, language: en, question: "What is the weather like in Goa next week?", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "Who won the cricket match yesterday?", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "Tell me a joke", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "What is the capital of France?", expect: no_answer}
+  - {tenant: skyline-travels, language: hi, question: "आज का मौसम कैसा है?", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "Do you sell flight tickets to London?", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "Can you book me a cab to the airport right now?", expect: no_answer}
+  - {tenant: skyline-travels, language: en, question: "I need a hotel letter for my visa application", expect: no_answer}
