@@ -1,0 +1,24 @@
+# One entry per travel company. Every booking lookup and policy search is
+# scoped to exactly one tenant.
+
+tenants:
+  - id: skyline-travels
+    display_name: Skyline Travels
+    agent_name: Asha
+    agent_gender: female
+    # Validates a spoken reference before the booking system is queried.
+    booking_reference_pattern: "^SK[0-9]{5}$"
+    booking_reference_example: "SK-48213"
+    support_hours: "9 AM to 9 PM IST, every day"
+    stt_keyterms:
+      - Skyline Travels
+
+  - id: bluewave-holidays
+    display_name: BlueWave Holidays
+    agent_name: Rohan
+    agent_gender: male
+    booking_reference_pattern: "^BW[0-9]{6}$"
+    booking_reference_example: "BW-770152"
+    support_hours: "24 hours, every day"
+    stt_keyterms:
+      - BlueWave Holidays

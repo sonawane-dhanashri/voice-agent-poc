@@ -1,0 +1,211 @@
+# Non-secret configuration. Secrets live in `.env` (see .env.example).
+# Override any value with `APP__` and a double underscore per level, e.g.
+# APP__RETRIEVAL__TOP_K=3. Relative paths resolve against the working directory.
+
+logging:
+  level: INFO
+  # "console" or "json".
+  format: console
+  # Level for third-party libraries; httpx logs every request at INFO.
+  library_level: WARNING
+
+tenancy:
+  tenants_file: config/tenants.yaml
+  # Used when a call arrives without tenant metadata.
+  default_tenant_id: skyline-travels
+
+agent:
+  prompt_file: config/prompts/support_agent.md
+  greeting_file: config/prompts/greeting.md
+  # A tool running longer than this is cancelled and reported to the model as failed.
+  tool_timeout_seconds: 6.0
+
+# --- Speech pipeline -------------------------------------------------------
+# Providers are built in src/voice_agent/agent/providers.py.
+
+stt:
+  provider: deepgram
+  model: nova-3
+  # "multi" transcribes Hindi, English and mid-sentence switches in one stream.
+  language: multi
+  # Spoken numbers are written as digits, for booking references and amounts.
+  numerals: true
+  # Terms the recogniser should favour; tenant terms are added from tenants.yaml.
+  keyterms:
+    - booking reference
+    - check-in
+    - check-out
+    - refund
+    - cancellation
+
+llm:
+  # Tried in order, fastest first token first; failover moves down the list.
+  # Each Groq model has its own free-tier allowance of 8,000 tokens per minute.
+  candidates:
+    - provider: groq
+      model: qwen/qwen3.8-27b
+      temperature: 0.2
+      reasoning_effort: null
+    - provider: groq
+      model: openai/gpt-oss-120b
+      temperature: 0.2
+      reasoning_effort: low
+    - provider: groq
+      model: openai/gpt-oss-20b
+      temperature: 0.2
+      reasoning_effort: low
+    - provider: google
+      model: gemini-3.5-flash-lite
+      temperature: 0.2
+      thinking_level: null
+  max_output_tokens: 300
+  # Seconds without output before failover. Healthy first tokens take 0.1 to 0.4 s.
+  first_output_timeout_seconds: 2.0
+  # Seconds a failed model is skipped. A rate-limited allowance refills at
+  # about 130 tokens a second.
+  failover_cooldown_seconds: 20.0
+  all_failed_message: "I'm sorry, I'm having trouble answering right now. Please stay on the line or try again in a moment."
+
+tts:
+  # Deepgram Flux, on the same key as speech to text. The Hindi voice also
+  # reads the English words mixed into Hindi replies.
+  provider: deepgram
+  voice: flux-anjali-hi
+
+# Alternatives; replace the block above with one of these.
+#
+# Kokoro: local, no key. About 3 s to first sound per sentence on a 4-core CPU.
+# tts:
+#   provider: kokoro
+#   voice: hf_alpha
+#   language: hi
+#   model_file: var/models/kokoro/kokoro-v1.0.onnx
+#   voices_file: var/models/kokoro/voices-v1.0.bin
+#
+# Sarvam: needs SARVAM_API_KEY.
+# tts:
+#   provider: sarvam
+#   model: bulbul:v3
+#   language: hi-IN
+#   speaker: null
+#
+# Azure: needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.
+# tts:
+#   provider: azure
+#   voice: hi-IN-SwaraNeural
+#   language: hi-IN
+
+turn_handling:
+  vad:
+    # Confidence above which a frame counts as speech.
+    confidence: 0.7
+    # Seconds of speech before the caller counts as talking; filters coughs and clicks.
+    start_seconds: 0.2
+    # Seconds of silence before the end-of-turn model is asked. The largest
+    # tunable part of response latency.
+    stop_seconds: 0.2
+    min_volume: 0.6
+  smart_turn:
+    # Seconds of silence that end the turn even if the model expects more.
+    # Lower cuts dead air but can cut in on a caller pausing mid-sentence.
+    max_silence_seconds: 1.5
+    pre_speech_ms: 500
+    max_duration_seconds: 8.0
+
+# --- Knowledge base (RAG over policy documents) ----------------------------
+
+knowledge:
+  policies_dir: data/policies
+  qdrant:
+    url: http://localhost:6333
+    collection: policy_chunks
+    timeout_seconds: 5.0
+  embedding:
+    # Multilingual: a Hindi question matches English policy text.
+    dense_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    sparse_model: Qdrant/bm25
+    # The library default is a temp folder, which is wiped on reboot.
+    cache_dir: var/models
+  chunking:
+    # Sections longer than this many characters are split on paragraph boundaries.
+    max_chars: 1200
+
+retrieval:
+  top_k: 3
+  # Candidates fetched from each of the dense and keyword searches before fusion.
+  prefetch_limit: 12
+  # Cosine similarity below which retrieval returns nothing. On the shipped
+  # policies relevant questions score 0.34-0.82 and unrelated ones 0.07-0.18.
+  min_dense_score: 0.30
+
+# --- Booking system --------------------------------------------------------
+
+booking_api:
+  base_url: http://localhost:8001
+  timeout_seconds: 3.0
+  # Retries apply to connection errors and 5xx only.
+  max_retries: 1
+
+# Mock of a customer's booking system; a separate process from the agent.
+booking_service:
+  host: 127.0.0.1
+  port: 8001
+  seed_file: data/bookings.json
+
+handoff:
+  # One JSON line per escalation.
+  log_file: var/handoffs.jsonl
+
+# --- Guardrails and observability ------------------------------------------
+
+guardrails:
+  numeric_grounding_enabled: true
+  default_language: en
+  fallback_messages:
+    en: "I'm sorry, I can't confirm that detail right now. Would you like me to connect you to a support agent?"
+    hi: "माफ़ कीजिए, यह जानकारी अभी पक्की नहीं हो पा रही है। क्या आपको सपोर्ट एजेंट से जोड़ दूँ?"
+
+language:
+  # The reply language is detected in code per caller turn and given to the
+  # model as an instruction. See agent/reply_language.py.
+  default: en
+  reply_directives:
+    en: "The caller's latest message is in English. Reply in English only, even if earlier turns were in Hindi."
+    hi: "The caller's latest message is in Hindi. Reply in everyday spoken Hindi in Devanagari script, keeping common English travel words in English, even if earlier turns were in English."
+  # Turns with fewer words than this keep the current language.
+  min_words_to_decide: 2
+  # Devanagari words that make a turn Hindi; one could be a misheard name.
+  min_hindi_words: 2
+  # A turn is also Hindi if at least this share of its words is Devanagari.
+  min_hindi_share: 0.5
+  # Hindi in Latin letters. Only words that are not also common English words.
+  romanized_hindi_words:
+    [hai, hain, hoon, hun, kya, kyun, kyu, kab, kaise, kahan, kitna, kitne, kitni,
+     mera, meri, mere, mujhe, mujhko, aap, aapka, aapki, tum, nahi, nahin, haan,
+     chahiye, karna, karni, karo, kar, raha, rahi, tha, thi, hoga, hogi, aayega,
+     milega, mil, sakta, sakti, bata, batao, bataiye, abhi, aur, lekin, kyunki,
+     ka, ki, ke, ko, se, par, mein, liye, wala, wali, theek, accha, acha, ji]
+
+speech:
+  # Rewrites "2 PM" and "38500 INR" into spoken form before synthesis.
+  normalization_enabled: true
+  currency_names:
+    INR: {en: rupees, hi: रुपये}
+    AED: {en: dirhams, hi: दिरहम}
+    SGD: {en: Singapore dollars, hi: सिंगापुर डॉलर}
+    USD: {en: US dollars, hi: अमेरिकी डॉलर}
+
+evals:
+  # Voice for the scripted caller in spoken tests (`make spoken-calls`). A
+  # scenario can override the voice and language.
+  caller_voice:
+    provider: kokoro
+    voice: am_michael
+    language: en
+    model_file: var/models/kokoro/kokoro-v1.0.onnx
+    voices_file: var/models/kokoro/voices-v1.0.bin
+
+observability:
+  turn_log_file: var/turns.jsonl
+  # Latency entries above this many seconds are excluded from the report.
+  latency_report_max_seconds: 20.0
