@@ -1,0 +1,12 @@
+# The scripted caller's lines. `python -m voice_agent.evals.caller_audio`
+# writes each one to a WAV file under audio/, which the scenarios play.
+lines:
+  - {file: audio/en_refund.wav, provider: kokoro, voice: am_michael, text: "How long does a refund take?"}
+  - {file: audio/en_booking.wav, provider: kokoro, voice: am_michael, text: "I want to check my booking. The reference is S K 4 8 2 1 3, and the surname is Sharma."}
+  - {file: audio/en_total.wav, provider: kokoro, voice: am_michael, text: "What is the total amount?"}
+  - {file: audio/en_cancel.wav, provider: kokoro, voice: am_michael, text: "Can I cancel it and get a full refund?"}
+  - {file: audio/en_weather.wav, provider: kokoro, voice: am_michael, text: "What is the weather in Udaipur today?"}
+  - {file: audio/en_person.wav, provider: kokoro, voice: am_michael, text: "Please connect me to a person."}
+  - {file: audio/hi_checkout.wav, provider: deepgram, voice: flux-arjun-hi, text: "होटल में चेक आउट का टाइम क्या होता है?"}
+  - {file: audio/hi_refund.wav, provider: deepgram, voice: flux-arjun-hi, text: "और refund कितने दिन में आता है?"}
+  - {file: audio/hi_early.wav, provider: deepgram, voice: flux-arjun-hi, text: "Early check-in मिल सकता है क्या?"}

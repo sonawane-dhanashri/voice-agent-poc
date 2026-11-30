@@ -1,0 +1,39 @@
+name: demo_hindi
+
+# A Hindi-speaking caller against the running agent. Caller lines are
+# pre-synthesised recordings (see caller_lines.yaml). Run with `make spoken-calls`.
+
+user:
+  modality: audio
+
+# Audio modality makes the agent synthesise speech, which is what gets recorded.
+judge:
+  modality: audio
+  transcription:
+    service: moonshine
+    model: small-streaming
+
+scenarios:
+  - name: demo_hindi
+    turns:
+      # The agent greets first.
+      - expect:
+          - event: bot_stopped_speaking
+
+      - user: "होटल में check-out का time क्या होता है?"
+        audio: audio/hi_checkout.wav
+        send_after: {delay_ms: 1000}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "और refund कितने दिन में आता है?"
+        audio: audio/hi_refund.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "Early check-in मिल सकता है क्या?"
+        audio: audio/hi_early.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: bot_stopped_speaking

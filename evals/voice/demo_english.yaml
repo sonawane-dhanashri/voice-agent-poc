@@ -1,0 +1,62 @@
+name: demo_english
+
+# An English-speaking caller against the running agent: a policy question, a
+# booking lookup, a question that needs both, an out-of-scope question and a
+# handoff. Caller lines are pre-synthesised recordings.
+
+user:
+  modality: audio
+
+judge:
+  modality: audio
+  transcription:
+    service: moonshine
+    model: small-streaming
+
+scenarios:
+  - name: demo_english
+    turns:
+      - expect:
+          - event: bot_stopped_speaking
+
+      - user: "How long does a refund take?"
+        audio: audio/en_refund.wav
+        send_after: {delay_ms: 1000}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "I want to check my booking. The reference is S K 4 8 2 1 3, and the surname is Sharma."
+        audio: audio/en_booking.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: function_call
+            calls:
+              - name: lookup_booking
+          - event: bot_stopped_speaking
+
+      - user: "What is the total amount?"
+        audio: audio/en_total.wav
+        send_after: {delay_ms: 6000}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "Can I cancel it and get a full refund?"
+        audio: audio/en_cancel.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "What is the weather in Udaipur today?"
+        audio: audio/en_weather.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: bot_stopped_speaking
+
+      - user: "Please connect me to a person."
+        audio: audio/en_person.wav
+        send_after: {delay_ms: 2500}
+        expect:
+          - event: function_call
+            calls:
+              - name: transfer_to_human
+          - event: bot_stopped_speaking
